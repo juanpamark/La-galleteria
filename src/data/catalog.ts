@@ -46,7 +46,6 @@ export const DISPLAY_PHONE = '321 343 4876';
 export const SOCIAL_HANDLE = '@lagalleteriabta';
 export const TIKTOK_URL = 'https://www.tiktok.com/@lagalleteriabta';
 export const INSTAGRAM_URL = 'https://www.instagram.com/lagalleteriabta';
-export const CANVA_CATALOG_URL = 'https://canva.link/yc06c1pjb44v5fo';
 export const LINKTREE_URL = 'https://linktr.ee/Lagalleteriabta';
 
 export const NEW_YORK_COOKIES: Product[] = [
@@ -66,7 +65,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Exterior ligeramente crujiente, centro melcochoso',
       servingTip: 'Caliéntala 10 a 15 segundos en microondas para revivir el relleno derretido.',
     },
-    image: '/images/cookie-nutella.png',
+    image: '/images/cookie-nutella.jpg',
     tag: 'Más pedida',
     relatedSlugs: ['chocomasmello', 'pistacho', 'red-velvet'],
   },
@@ -127,7 +126,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Estirable y fundente al partirla tibia',
       servingTip: 'Caliéntala 12 segundos en microondas para disfrutar el hilo de masmelo derretido.',
     },
-    image: '/images/cookie-chocomasmello.png',
+    image: '/images/cookie-chocomasmello.jpg',
     relatedSlugs: ['nutella', 'nuteramo', 'galletorta'],
   },
   {
@@ -146,7 +145,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Miga suave y centro húmedo chocolatoso',
       servingTip: 'Acompáñala con un vaso de leche fría o café recién hecho.',
     },
-    image: '/images/cookie-nuteramo.png',
+    image: '/images/cookie-nuteramo.jpg',
     tag: 'Sabor local',
     colombian: true,
     relatedSlugs: ['queso-bocadillo', 'arequipe-queso', 'nutella'],
@@ -167,7 +166,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Contraste crocante de Oreo con relleno suave',
       servingTip: 'Deliciosa a temperatura ambiente o ligeramente tibia.',
     },
-    image: '/images/cookie-oreo.png',
+    image: '/images/cookie-oreo.jpg',
     relatedSlugs: ['red-velvet', 'chocomasmello', 'nutella'],
   },
   {
@@ -186,7 +185,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Suave y perfumada, con centro fundente',
       servingTip: 'Un toque de calor (10 segundos) despierta todo el aroma de la canela.',
     },
-    image: '/images/cookie-arequipe-canela.png',
+    image: '/images/cookie-arequipe-canela.jpg',
     colombian: true,
     relatedSlugs: ['arequipe-queso', 'matrimonio', 'galletorta'],
   },
@@ -206,7 +205,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Suave, equilibrada entre dulce y lácteo',
       servingTip: 'Caliéntala 12 segundos para lograr el contraste tibio del queso y arequipe.',
     },
-    image: '/images/cookie-arequipe-queso.png',
+    image: '/images/cookie-arequipe-queso.jpg',
     tag: 'Clásico bogotano',
     colombian: true,
     relatedSlugs: ['queso-bocadillo', 'arequipe-canela', 'matrimonio'],
@@ -227,7 +226,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Tostada y crocante por fuera, mantequillosa por dentro',
       servingTip: 'Ideal tibia para que la mantequilla de maní fluya al partirla.',
     },
-    image: '/images/cookie-mani.png',
+    image: '/images/cookie-mani.jpg',
     relatedSlugs: ['nutella', 'arequipe-canela', 'oreo'],
   },
   {
@@ -246,7 +245,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Tierna, frutal y cremosa',
       servingTip: 'Perfecta para acompañar un tinto o café con leche bogotano.',
     },
-    image: '/images/cookie-bocadillo.png',
+    image: '/images/cookie-bocadillo.jpg',
     tag: 'Tradición local',
     colombian: true,
     relatedSlugs: ['arequipe-queso', 'matrimonio', 'nuteramo'],
@@ -267,7 +266,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Jugosa, dulce y con notas ácidas balanceadas',
       servingTip: 'Caliéntala apenas 8 a 10 segundos para conservar la frescura de la mora.',
     },
-    image: '/images/cookie-matrimonio.png',
+    image: '/images/cookie-matrimonio.jpg',
     colombian: true,
     relatedSlugs: ['mora', 'arequipe-queso', 'queso-bocadillo'],
   },
@@ -287,7 +286,7 @@ export const NEW_YORK_COOKIES: Product[] = [
       texture: 'Crocante por fuera y frutal por dentro',
       servingTip: 'Riquísima a temperatura ambiente o tibia por 10 segundos.',
     },
-    image: '/images/cookie-mora.png',
+    image: '/images/cookie-mora.jpg',
     relatedSlugs: ['matrimonio', 'cuchareable-frutos-rojos', 'queso-bocadillo'],
   },
 ];

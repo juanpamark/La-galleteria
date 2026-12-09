@@ -357,6 +357,14 @@ export const OrderDrawer: React.FC = () => {
                   : 'Enviar pedido por WhatsApp'}
               </a>
             </div>
+
+            <p className="drawer-legal-note">
+              Al enviar tu pedido aceptas nuestros{' '}
+              <Link to="/terminos" onClick={closeDrawer}>
+                Términos y Condiciones
+              </Link>
+              .
+            </p>
           </div>
         )}
       </div>

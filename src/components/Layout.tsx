@@ -6,7 +6,6 @@ import { OrderDrawer } from './OrderDrawer';
 import { SiteHeader } from './SiteHeader';
 import { useStore } from '../context/store';
 import {
-  CANVA_CATALOG_URL,
   DISPLAY_PHONE,
   formatCOP,
   INSTAGRAM_URL,
@@ -102,9 +101,7 @@ export const Layout: React.FC = () => {
                 </a>
               </li>
               <li>
-                <a href={CANVA_CATALOG_URL} target="_blank" rel="noopener noreferrer">
-                  Catálogo Canva original
-                </a>
+                <Link to="/terminos">Términos y condiciones</Link>
               </li>
             </ul>
           </div>
@@ -119,10 +116,11 @@ export const Layout: React.FC = () => {
         </div>
 
         <div className="container footer-bottom">
-          <span>
-            La Galletería Bogotá ({SOCIAL_HANDLE}) · Demo web multipágina diseñada con base en el
-            catálogo oficial.
-          </span>
+          <span>© 2026 La Galletería · Bogotá, Colombia. Todos los derechos reservados.</span>
+          <div className="footer-legal-links">
+            <Link to="/terminos">Términos y condiciones</Link>
+            <Link to="/terminos#datos">Tratamiento de datos</Link>
+          </div>
         </div>
       </footer>
 

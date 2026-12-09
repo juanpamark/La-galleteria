@@ -9,7 +9,6 @@ import {
   Truck,
 } from 'lucide-react';
 import {
-  CANVA_CATALOG_URL,
   DISPLAY_PHONE,
   FAQS,
   INSTAGRAM_URL,
@@ -142,14 +141,9 @@ export const DeliveryPage: React.FC = () => {
                   Instagram {SOCIAL_HANDLE}
                   <ExternalLink size={15} aria-hidden="true" />
                 </a>
-                <a
-                  href={CANVA_CATALOG_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-link"
-                >
-                  Ver catálogo original en Canva →
-                </a>
+                <Link to="/terminos" className="text-link">
+                  Ver términos y condiciones →
+                </Link>
               </div>
 
               <div className="social-card-footer">

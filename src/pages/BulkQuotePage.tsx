@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, Copy, Gift, MessageCircle, Sparkles } from 'lucide-react';
 import {
   BOGOTA_LOCALIDADES,
@@ -336,6 +337,11 @@ export const BulkQuotePage: React.FC = () => {
                   {copied ? 'Solicitud copiada' : 'Copiar texto de cotización'}
                 </button>
               </div>
+
+              <p className="drawer-legal-note">
+                Al solicitar tu cotización aceptas nuestros{' '}
+                <Link to="/terminos">Términos y Condiciones</Link>.
+              </p>
             </aside>
           </div>
         </div>

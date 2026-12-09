@@ -6,6 +6,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CombosPage } from './pages/CombosPage';
 import { BulkQuotePage } from './pages/BulkQuotePage';
 import { DeliveryPage } from './pages/DeliveryPage';
+import { TermsPage } from './pages/TermsPage';
 
 export function App() {
   return (
@@ -18,6 +19,7 @@ export function App() {
             <Route path="/combos" element={<CombosPage />} />
             <Route path="/cotizar" element={<BulkQuotePage />} />
             <Route path="/domicilios" element={<DeliveryPage />} />
+            <Route path="/terminos" element={<TermsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

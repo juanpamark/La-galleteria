@@ -6,6 +6,7 @@ import {
   Gift,
   Layers,
   Package,
+  Sparkles,
   Truck,
 } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
@@ -71,52 +72,74 @@ export const HomePage: React.FC = () => {
               <ArrowDown size={18} aria-hidden="true" />
             </button>
             <Link to="/cotizar" className="btn btn-hero-ghost">
-              Cotizar eventos
+              Cotizar
             </Link>
           </div>
         </div>
       </section>
 
-      {/* COMMERCE / PURCHASE OPTIONS RIBBON */}
-      <section className="commerce-ribbon" aria-label="Opciones de compra y envíos">
-        <div className="container ribbon-grid">
-          <Link to="/domicilios" className="ribbon-item">
-            <Truck size={20} aria-hidden="true" />
-            <div>
-              <strong>Envíos desde 3 galletas</strong>
-              <span>Solo a domicilio en Bogotá · Horneo al momento</span>
+      {/* INFORMATIVE LOOPING MARQUEE RIBBON (NON-CLICKABLE) */}
+      <div className="marquee-ribbon" role="region" aria-label="Información de envíos y opciones de compra">
+        <div className="marquee-viewport">
+          <div className="marquee-track">
+            <div className="marquee-group">
+              <span className="marquee-item">
+                <Truck size={16} aria-hidden="true" />
+                Envíos a domicilio en Bogotá desde 3 galletas
+              </span>
+              <span className="marquee-sep" aria-hidden="true">•</span>
+              <span className="marquee-item">
+                <Package size={16} aria-hidden="true" />
+                Super Combos de 4, 6 y 8 galletas desde $32.000
+              </span>
+              <span className="marquee-sep" aria-hidden="true">•</span>
+              <span className="marquee-item">
+                <Layers size={16} aria-hidden="true" />
+                Galletorta para compartir y Cuchareables de 5 oz
+              </span>
+              <span className="marquee-sep" aria-hidden="true">•</span>
+              <span className="marquee-item">
+                <Gift size={16} aria-hidden="true" />
+                Cotizaciones para eventos, empresas y pedidos grandes
+              </span>
+              <span className="marquee-sep" aria-hidden="true">•</span>
+              <span className="marquee-item">
+                <Sparkles size={16} aria-hidden="true" />
+                Horneadas al momento · Hechas con amor, rellenas de sabor
+              </span>
+              <span className="marquee-sep" aria-hidden="true">•</span>
             </div>
-          </Link>
 
-          <Link to="/combos" className="ribbon-item">
-            <Package size={20} aria-hidden="true" />
-            <div>
-              <strong>Super Combos de 4, 6 y 8</strong>
-              <span>Desde $32.000 · Arma tu caja a tu gusto</span>
+            <div className="marquee-group" aria-hidden="true">
+              <span className="marquee-item">
+                <Truck size={16} aria-hidden="true" />
+                Envíos a domicilio en Bogotá desde 3 galletas
+              </span>
+              <span className="marquee-sep">•</span>
+              <span className="marquee-item">
+                <Package size={16} aria-hidden="true" />
+                Super Combos de 4, 6 y 8 galletas desde $32.000
+              </span>
+              <span className="marquee-sep">•</span>
+              <span className="marquee-item">
+                <Layers size={16} aria-hidden="true" />
+                Galletorta para compartir y Cuchareables de 5 oz
+              </span>
+              <span className="marquee-sep">•</span>
+              <span className="marquee-item">
+                <Gift size={16} aria-hidden="true" />
+                Cotizaciones para eventos, empresas y pedidos grandes
+              </span>
+              <span className="marquee-sep">•</span>
+              <span className="marquee-item">
+                <Sparkles size={16} aria-hidden="true" />
+                Horneadas al momento · Hechas con amor, rellenas de sabor
+              </span>
+              <span className="marquee-sep">•</span>
             </div>
-          </Link>
-
-          <button
-            type="button"
-            className="ribbon-item"
-            onClick={() => scrollToMenu('cuchareables')}
-          >
-            <Layers size={20} aria-hidden="true" />
-            <div>
-              <strong>Galletorta y Cuchareables</strong>
-              <span>En molde para compartir o vaso de 5 oz</span>
-            </div>
-          </button>
-
-          <Link to="/cotizar" className="ribbon-item">
-            <Gift size={20} aria-hidden="true" />
-            <div>
-              <strong>Cotiza muchas galletas</strong>
-              <span>Eventos, oficinas, cumpleaños y mayoristas</span>
-            </div>
-          </Link>
+          </div>
         </div>
-      </section>
+      </div>
 
       {/* STANDARD E-COMMERCE MENU */}
       <section id="menu" className="menu-section">
