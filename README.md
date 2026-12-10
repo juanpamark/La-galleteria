@@ -24,3 +24,10 @@ npm run dev
 npm run lint
 npm run build
 ```
+
+## Despliegue en Cloudflare Workers (Static Assets)
+
+El proyecto incluye `wrangler.jsonc` configurado para servir `dist/` como SPA (`not_found_handling: "single-page-application"`).
+
+- **Desde GitHub (Workers Builds):** Conecta el repositorio en **Cloudflare Dashboard → Compute (Workers) → Workers & Pages → Create → Import a repository** con build command `npm run build` y deploy command `npx wrangler deploy`.
+- **Desde terminal:** Inicia sesión con `npx wrangler login` y ejecuta `npm run deploy`.
