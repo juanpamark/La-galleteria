@@ -5,7 +5,7 @@ import { NEW_YORK_COOKIES } from '../data/catalog';
 import { useStore } from '../context/store';
 
 export const CombosPage: React.FC = () => {
-  const { addCombo, addProduct } = useStore();
+  const { addCombo, addProduct, openDrawer } = useStore();
 
   const handleAddPistacho = () => {
     const pistacho = NEW_YORK_COOKIES.find((c) => c.id === 'pistacho');
@@ -14,7 +14,7 @@ export const CombosPage: React.FC = () => {
 
   return (
     <div className="inner-page">
-      <section className="page-hero-band">
+      <section className="page-hero-band page-hero-compact-mobile">
         <div className="container page-hero-inner">
           <div>
             <h1>Super Combos de galletas</h1>
@@ -24,8 +24,8 @@ export const CombosPage: React.FC = () => {
               Se hornean al momento y llegan directas a tu puerta en Bogotá.
             </p>
           </div>
-          <Link to="/cotizar" className="btn btn-outline">
-            ¿Buscas más de 12 galletas? Cotizar evento
+          <Link to="/cotizar" className="text-link combos-bulk-link">
+            ¿Buscas más de 12 galletas? Cotizar evento →
           </Link>
         </div>
       </section>
@@ -33,6 +33,7 @@ export const CombosPage: React.FC = () => {
       <ComboBuilder
         onAddCombo={addCombo}
         onAddSinglePistacho={handleAddPistacho}
+        onOpenBag={openDrawer}
         hideHeader
       />
     </div>

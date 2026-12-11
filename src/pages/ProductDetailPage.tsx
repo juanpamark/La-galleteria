@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -17,36 +17,31 @@ import {
   GALLETORTA_EXTRA_FILLING_PRICE,
   GALLETORTA_FLAVORS,
   getProductBySlug,
+  type Product,
 } from '../data/catalog';
 import { useStore } from '../context/store';
 import { getGalletortaPrice } from '../types/order';
 import { navigateWithViewTransition } from '../utils/viewTransition';
 
-export const ProductDetailPage: React.FC = () => {
-  const { slug = '' } = useParams();
+interface ProductDetailContentProps {
+  product: Product;
+}
+
+const ProductDetailContent: React.FC<ProductDetailContentProps> = ({ product }) => {
   const navigate = useNavigate();
   const { addProduct, addGalletorta, openDrawer, totalUnits } = useStore();
-
-  const product = getProductBySlug(slug);
 
   const [quantity, setQuantity] = useState(1);
   const [galletortaFlavor, setGalletortaFlavor] = useState(GALLETORTA_FLAVORS[0]);
   const [extraFilling, setExtraFilling] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
-  if (!product) {
-    return (
-      <section className="page-band">
-        <div className="container not-found-box">
-          <h1>Producto no encontrado</h1>
-          <p>El sabor que buscas no está disponible o cambió de dirección.</p>
-          <Link to="/#menu" className="btn btn-primary">
-            Volver al menú
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const isGalletorta = product.category === 'galletorta';
   const unitPrice = isGalletorta ? getGalletortaPrice(extraFilling) : product.price;
@@ -70,7 +65,8 @@ export const ProductDetailPage: React.FC = () => {
       addProduct(product, quantity);
     }
     setAddedFeedback(true);
-    window.setTimeout(() => setAddedFeedback(false), 1800);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setAddedFeedback(false), 1800);
   };
 
   return (
@@ -100,6 +96,7 @@ export const ProductDetailPage: React.FC = () => {
             <img
               src={product.image}
               alt={`${product.name} — ${product.subtitle} de La Galletería`}
+              data-vt-hero="true"
               style={{ viewTransitionName: 'product-hero-media' }}
             />
             {product.tag && <span className="menu-card-tag">{product.tag}</span>}
@@ -139,7 +136,11 @@ export const ProductDetailPage: React.FC = () => {
 
               <div className="pdp-flavor-picker">
                 <span className="field-label">Elige tu sabor favorito</span>
-                <div className="flavor-chip-grid" role="radiogroup" aria-label="Sabor de Galletorta">
+                <div
+                  className="flavor-chip-grid"
+                  role="radiogroup"
+                  aria-label="Sabor de Galletorta"
+                >
                   {GALLETORTA_FLAVORS.map((flavor) => {
                     const active = galletortaFlavor === flavor;
                     return (
@@ -257,7 +258,7 @@ export const ProductDetailPage: React.FC = () => {
                 Ver todo el menú →
               </Link>
             </div>
-            <div className="menu-grid menu-grid-3">
+            <div className="menu-grid menu-grid-3 pdp-related-grid">
               {relatedProducts.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}
@@ -267,4 +268,25 @@ export const ProductDetailPage: React.FC = () => {
       )}
     </div>
   );
+};
+
+export const ProductDetailPage: React.FC = () => {
+  const { slug = '' } = useParams();
+  const product = getProductBySlug(slug);
+
+  if (!product) {
+    return (
+      <section className="page-band">
+        <div className="container not-found-box">
+          <h1>Producto no encontrado</h1>
+          <p>El sabor que buscas no está disponible o cambió de dirección.</p>
+          <Link to="/#menu" className="btn btn-primary">
+            Volver al menú
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return <ProductDetailContent key={product.slug} product={product} />;
 };

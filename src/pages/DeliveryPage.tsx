@@ -118,10 +118,12 @@ export const DeliveryPage: React.FC = () => {
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-primary"
+                  className="btn btn-primary social-wa-btn"
                 >
                   <MessageCircle size={17} aria-hidden="true" />
-                  Escribir al WhatsApp {DISPLAY_PHONE}
+                  <span>
+                    WhatsApp <span className="num">{DISPLAY_PHONE}</span>
+                  </span>
                 </a>
                 <a
                   href={TIKTOK_URL}
@@ -143,6 +145,9 @@ export const DeliveryPage: React.FC = () => {
                 </a>
                 <Link to="/terminos" className="text-link">
                   Ver términos y condiciones →
+                </Link>
+                <Link to="/privacidad" className="text-link">
+                  Política de tratamiento de datos →
                 </Link>
               </div>
 

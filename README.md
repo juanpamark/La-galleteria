@@ -9,7 +9,8 @@ Sitio e-commerce multipágina de **La Galletería** (`@lagalleteriabta`) en Bogo
 - `/combos` — Armador interactivo de Super Combos (4, 6 y 8 galletas).
 - `/cotizar` — Cotizador de eventos, empresas y pedidos grandes conectado a WhatsApp.
 - `/domicilios` — Información de domicilios en Bogotá, preguntas frecuentes y canales oficiales.
-- `/terminos` — Términos y condiciones del servicio y política de tratamiento de datos personales (Ley 1581 de 2012).
+- `/terminos` — Términos y condiciones del servicio, garantía de perecederos y canales de PQRS / SIC (Ley 1480 de 2011).
+- `/privacidad` — Política de tratamiento de datos personales y Habeas Data (Ley 1581 de 2012 y Decreto 1377 de 2013). Los datos del responsable/correo se configuran desde `src/data/legal.ts`.
 
 ## Desarrollo local
 

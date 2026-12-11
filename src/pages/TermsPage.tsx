@@ -1,9 +1,26 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { DISPLAY_PHONE, SOCIAL_HANDLE, WHATSAPP_NUMBER } from '../data/catalog';
+import {
+  DELIVERY_ISSUE_WINDOW_HOURS,
+  LAST_LEGAL_UPDATE,
+  LEGAL_BRAND_NAME,
+  LEGAL_CITY,
+  LEGAL_CONTACT_EMAIL,
+  LEGAL_PROVIDER_ID,
+  LEGAL_PROVIDER_NAME,
+  SIC_URL,
+} from '../data/legal';
 
 export const TermsPage: React.FC = () => {
+  const providerIdentity = [
+    LEGAL_PROVIDER_NAME ? `operado por ${LEGAL_PROVIDER_NAME}` : '',
+    LEGAL_PROVIDER_ID ? `(${LEGAL_PROVIDER_ID})` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div className="inner-page">
       <section className="page-hero-band">
@@ -12,8 +29,8 @@ export const TermsPage: React.FC = () => {
             <h1>Términos y Condiciones</h1>
             <p className="section-script">Transparencia en cada pedido</p>
             <p className="page-hero-lead">
-              Condiciones de compra, entregas a domicilio en Bogotá y política de tratamiento de
-              datos personales de La Galletería ({SOCIAL_HANDLE}).
+              Condiciones de compra, entregas a domicilio en Bogotá, garantía de alimentos
+              perecederos y canales de PQRS de {LEGAL_BRAND_NAME} ({SOCIAL_HANDLE}).
             </p>
           </div>
           <Link to="/#menu" className="btn btn-outline">
@@ -26,23 +43,40 @@ export const TermsPage: React.FC = () => {
         <div className="container terms-layout">
           <article className="terms-document">
             <section className="terms-section">
-              <h2>1. Modalidad de servicio y cobertura</h2>
+              <h2>1. Identificación del proveedor y cobertura</h2>
               <p>
-                <strong>La Galletería</strong> opera con pedidos exclusivamente a domicilio en
-                Bogotá, Colombia y zonas aledañas sujetas a cobertura. No contamos con punto físico
-                de atención presencial; cada producto se hornea y prepara sobre pedido para
-                entregarlo fresco en la dirección indicada por el cliente.
+                Este sitio web pertenece al establecimiento comercial{' '}
+                <strong>{LEGAL_BRAND_NAME}</strong>
+                {providerIdentity ? `, ${providerIdentity}` : ''}, con domicilio operativo en{' '}
+                <strong>{LEGAL_CITY}</strong>, línea oficial de atención y pedidos por WhatsApp{' '}
+                <strong className="num">{DISPLAY_PHONE}</strong>
+                {LEGAL_CONTACT_EMAIL ? (
+                  <>
+                    {' '}
+                    y correo electrónico{' '}
+                    <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="text-link">
+                      {LEGAL_CONTACT_EMAIL}
+                    </a>
+                  </>
+                ) : null}
+                .
+              </p>
+              <p>
+                Operamos con pedidos exclusivamente a domicilio en Bogotá y zonas aledañas sujetas a
+                cobertura. No contamos con punto físico de atención presencial; cada producto se
+                hornea y prepara sobre pedido para entregarlo fresco en la dirección indicada por el
+                cliente.
               </p>
             </section>
 
             <section className="terms-section">
               <h2>2. Formalización de pedidos por WhatsApp</h2>
               <p>
-                Este sitio web facilita la selección de sabores, combos y cotizaciones para enviar
-                un resumen ordenado a nuestra línea oficial de WhatsApp (
+                Este sitio web funciona como catálogo y herramienta para seleccionar sabores, combos
+                y cotizaciones que se envían de forma ordenada a nuestra línea oficial de WhatsApp (
                 <strong className="num">{DISPLAY_PHONE}</strong>). Ningún pedido ni cotización se
-                considera confirmado hasta recibir respuesta expresa de nuestro equipo validando
-                disponibilidad, valor del domicilio y ventana de entrega.
+                considera confirmado ni perfeccionado hasta recibir respuesta expresa de nuestro
+                equipo validando disponibilidad, valor del domicilio y ventana de entrega.
               </p>
             </section>
 
@@ -77,23 +111,30 @@ export const TermsPage: React.FC = () => {
               <p>
                 El costo del envío depende de la localidad y barrio de destino en Bogotá y se
                 informa por WhatsApp antes de confirmar el despacho. El cliente es responsable de
-                suministrar una dirección exacta, referencias de entrega y un número de celular
-                activo para coordinar la recepción.
+                suministrar una dirección exacta, barrio, referencias de entrega y un número de
+                celular activo para coordinar la recepción.
               </p>
             </section>
 
             <section className="terms-section">
-              <h2>5. Productos perecederos, alérgenos y novedades</h2>
+              <h2>5. Perecederos, excepción al derecho de retracto, alérgenos y novedades</h2>
               <p>
                 Nuestros productos son alimentos artesanales y perecederos elaborados con harina de
                 trigo (gluten), lácteos, mantequilla y huevo, y se preparan en un espacio donde se
                 manipulan frutos secos como <strong>maní, pistacho, avellanas y almendras</strong>.
               </p>
               <p>
-                Por tratarse de productos alimenticios perecederos preparados bajo pedido, no
-                aplican cambios ni devoluciones una vez entregados en buen estado. En caso de
-                presentarse alguna novedad con la orden recibida, debe reportarse inmediatamente al
-                momento de la entrega a través de nuestro WhatsApp oficial.
+                De conformidad con el artículo 47 de la Ley 1480 de 2011 (Estatuto del Consumidor),
+                por tratarse de bienes perecederos preparados bajo pedido no aplica el derecho de
+                retracto ni cambios o devoluciones una vez entregados en buen estado.
+              </p>
+              <p>
+                Si al recibir tu pedido encuentras alguna novedad de calidad, producto incompleto o
+                daño durante el transporte, debes reportarlo dentro de las primeras{' '}
+                <strong>{DELIVERY_ISSUE_WINDOW_HOURS} horas</strong> siguientes a la recepción a
+                través de nuestro WhatsApp oficial (<strong className="num">{DISPLAY_PHONE}</strong>
+                ), adjuntando evidencia fotográfica o en video para validar la garantía y darte una
+                solución oportuna.
               </p>
             </section>
 
@@ -107,44 +148,61 @@ export const TermsPage: React.FC = () => {
               </p>
             </section>
 
-            <section className="terms-section" id="datos">
-              <h2>7. Tratamiento de datos personales (Ley 1581 de 2012)</h2>
+            <section className="terms-section" id="pqrs">
+              <h2>7. Canales de PQRS y protección al consumidor</h2>
               <p>
-                En cumplimiento de la Ley 1581 de 2012 de protección de datos personales en
-                Colombia, informamos que:
+                En cumplimiento del artículo 50 de la Ley 1480 de 2011, disponemos de atención
+                directa para Peticiones, Quejas, Reclamos y Sugerencias (PQRS) a través de nuestra
+                línea oficial de WhatsApp <strong className="num">{DISPLAY_PHONE}</strong>
+                {LEGAL_CONTACT_EMAIL ? (
+                  <>
+                    {' '}
+                    y del correo electrónico{' '}
+                    <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="text-link">
+                      {LEGAL_CONTACT_EMAIL}
+                    </a>
+                  </>
+                ) : null}
+                . Las PQRS formales serán atendidas dentro de los plazos legales vigentes (hasta 15
+                días hábiles).
               </p>
-              <ul>
-                <li>
-                  <strong>Sin almacenamiento en servidor:</strong> Este sitio web no guarda tus
-                  datos personales en bases de datos propias ni los comparte con terceros con fines
-                  comerciales. Los productos añadidos a tu bolsa se conservan únicamente en el
-                  almacenamiento local de tu navegador para tu comodidad.
-                </li>
-                <li>
-                  <strong>Finalidad de los datos solicitados:</strong> Los datos que ingresas
-                  voluntariamente (<em>nombre, dirección, localidad, barrio, número de celular y
-                  detalle de tu pedido o evento</em>) se emplean únicamente para generar el mensaje
-                  de WhatsApp que envías directamente a La Galletería con el fin de confirmar,
-                  facturar y entregar tu pedido a domicilio.
-                </li>
-                <li>
-                  <strong>Derechos del titular:</strong> Puedes conocer, actualizar, rectificar o
-                  solicitar la supresión de tu información de contacto en cualquier momento
-                  escribiendo a nuestra línea oficial de WhatsApp (
-                  <span className="num">{DISPLAY_PHONE}</span>).
-                </li>
-              </ul>
+              <p>
+                Para información sobre tus derechos como consumidor en Colombia o radicación de
+                quejas ante la autoridad competente, puedes consultar la{' '}
+                <a
+                  href={SIC_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
+                  Superintendencia de Industria y Comercio (www.sic.gov.co)
+                </a>
+                .
+              </p>
+            </section>
+
+            <section className="terms-section" id="datos">
+              <h2>8. Tratamiento de datos personales</h2>
+              <p>
+                El uso de tus datos de contacto y entrega se rige por la Ley 1581 de 2012 y el
+                Decreto 1377 de 2013. Puedes consultar en detalle cómo tratamos tu información, tus
+                derechos de Habeas Data y los canales para ejercerlos en nuestra{' '}
+                <Link to="/privacidad" className="text-link">
+                  Política de Tratamiento de Datos Personales
+                </Link>
+                .
+              </p>
+              <p className="terms-updated-note">Última actualización: {LAST_LEGAL_UPDATE}.</p>
             </section>
           </article>
 
           <aside className="terms-aside">
             <div className="terms-summary-box">
               <ShieldCheck size={24} aria-hidden="true" />
-              <h3>Resumen rápido de tus datos</h3>
+              <h3>Atención directa y PQRS</h3>
               <p>
-                Solo pedimos los 4 datos necesarios para entregar tu domicilio en Bogotá: nombre,
-                dirección/localidad, sabores y celular. Todo se envía directamente por ti vía
-                WhatsApp.
+                ¿Tienes alguna duda sobre un pedido, alérgenos o garantías? Escríbenos directo y te
+                respondemos de forma personalizada.
               </p>
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
@@ -152,7 +210,19 @@ export const TermsPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="btn btn-primary"
               >
-                Consultar por WhatsApp
+                WhatsApp {DISPLAY_PHONE}
+              </a>
+              <Link to="/privacidad" className="text-link">
+                Ver Política de Tratamiento de Datos →
+              </Link>
+              <a
+                href={SIC_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="terms-sic-link"
+              >
+                Superintendencia de Industria y Comercio (SIC)
+                <ExternalLink size={14} aria-hidden="true" />
               </a>
             </div>
           </aside>

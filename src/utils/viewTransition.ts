@@ -19,17 +19,43 @@ export function navigateWithViewTransition(
     return;
   }
 
+  // Clear any existing hero media view-transition-name (e.g., navigating PDP -> related PDP)
+  const existingHeroes = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-vt-hero="true"]')
+  );
+  for (const el of existingHeroes) {
+    if (el !== triggerImg) {
+      el.style.viewTransitionName = 'none';
+    }
+  }
+
   if (triggerImg) {
     triggerImg.style.viewTransitionName = 'product-hero-media';
   }
 
-  const transition = doc.startViewTransition(() => {
-    navigate(to);
-  });
+  try {
+    const transition = doc.startViewTransition(() => {
+      navigate(to);
+    });
 
-  transition.finished.finally(() => {
+    transition.finished
+      .catch(() => {
+        // Ignore aborted transitions when user clicks rapidly
+      })
+      .finally(() => {
+        if (triggerImg) {
+          triggerImg.style.viewTransitionName = '';
+        }
+        for (const el of existingHeroes) {
+          if (el !== triggerImg && el.isConnected) {
+            el.style.viewTransitionName = '';
+          }
+        }
+      });
+  } catch {
     if (triggerImg) {
       triggerImg.style.viewTransitionName = '';
     }
-  });
+    navigate(to);
+  }
 }

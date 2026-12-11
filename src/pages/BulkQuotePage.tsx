@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Copy, Gift, MessageCircle, Sparkles } from 'lucide-react';
+import { Gift, MessageCircle, Sparkles } from 'lucide-react';
 import {
   BOGOTA_LOCALIDADES,
   DISPLAY_PHONE,
@@ -15,6 +15,18 @@ import {
 } from '../types/order';
 
 const QUICK_QUANTITIES = [12, 24, 36, 50, 100];
+
+function getTodayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function countDigits(value: string): number {
+  return value.replace(/\D/g, '').length;
+}
 
 export const BulkQuotePage: React.FC = () => {
   const [quote, setQuote] = useState<EventQuoteDetails>({
@@ -31,10 +43,45 @@ export const BulkQuotePage: React.FC = () => {
     localidad: BOGOTA_LOCALIDADES[0],
     notes: '',
   });
-  const [copied, setCopied] = useState(false);
+  const [cookieCountDraft, setCookieCountDraft] = useState<string>('24');
+  const [validationHint, setValidationHint] = useState<string | null>(null);
+
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  const phoneRef = useRef<HTMLInputElement | null>(null);
+  const todayIso = getTodayIsoDate();
 
   const updateQuote = (patch: Partial<EventQuoteDetails>) => {
     setQuote((prev) => ({ ...prev, ...patch }));
+    if (validationHint) setValidationHint(null);
+  };
+
+  const setPresetCookieCount = (count: number) => {
+    updateQuote({ cookieCount: count });
+    setCookieCountDraft(String(count));
+  };
+
+  const handleTierClick = (defaultCount: number) => {
+    setPresetCookieCount(defaultCount);
+    if (window.innerWidth <= 900 && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleCookieDraftChange = (raw: string) => {
+    const cleaned = raw.replace(/\D/g, '').slice(0, 4);
+    setCookieCountDraft(cleaned);
+    const parsed = Number.parseInt(cleaned, 10);
+    if (!Number.isNaN(parsed) && parsed > 0) {
+      updateQuote({ cookieCount: parsed });
+    }
+  };
+
+  const handleCookieDraftBlur = () => {
+    const parsed = Number.parseInt(cookieCountDraft, 10);
+    const clamped = Number.isNaN(parsed) ? 12 : Math.min(1000, Math.max(12, parsed));
+    setCookieCountDraft(String(clamped));
+    updateQuote({ cookieCount: clamped });
   };
 
   const toggleFlavor = (name: string) => {
@@ -47,26 +94,56 @@ export const BulkQuotePage: React.FC = () => {
     });
   };
 
-  const message = formatWhatsAppQuoteMessage(quote);
+  const effectiveCount = Math.max(12, quote.cookieCount);
+  const message = formatWhatsAppQuoteMessage({ ...quote, cookieCount: effectiveCount });
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  const isReady =
-    quote.name.trim().length > 1 &&
-    quote.phone.trim().length >= 7 &&
-    quote.cookieCount >= 12;
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failures
+  const hasValidName = quote.name.trim().length >= 2;
+  const hasValidPhone = countDigits(quote.phone) >= 7;
+  const isReady = hasValidName && hasValidPhone && effectiveCount >= 12;
+
+  const handleSendQuote = () => {
+    if (!hasValidName) {
+      setValidationHint('Ingresa tu nombre o empresa para enviar la cotización.');
+      nameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nameRef.current?.focus();
+      return;
     }
+
+    if (!hasValidPhone) {
+      setValidationHint('Ingresa un número de celular válido (mínimo 7 dígitos).');
+      phoneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      phoneRef.current?.focus();
+      return;
+    }
+
+    setValidationHint(null);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
+
+  const extrasSummary: string[] = [];
+  if (quote.includePistacho) extrasSummary.push('Incluir Pistacho');
+  if (quote.galletortaCount > 0) {
+    extrasSummary.push(
+      `${quote.galletortaCount} ${quote.galletortaCount === 1 ? 'Galletorta' : 'Galletortas'}`
+    );
+  }
+  if (quote.cuchareableCount > 0) {
+    extrasSummary.push(
+      `${quote.cuchareableCount} ${quote.cuchareableCount === 1 ? 'Cuchareable' : 'Cuchareables'}`
+    );
+  }
+
+  const flavorSummary =
+    quote.flavorPreference === 'surtido'
+      ? 'Surtido de las más pedidas'
+      : quote.selectedFlavors.length > 0
+      ? quote.selectedFlavors.join(', ')
+      : 'Por definir con asesoría';
 
   return (
     <div className="inner-page">
-      <section className="page-hero-band">
+      <section className="page-hero-band page-hero-compact-mobile">
         <div className="container page-hero-inner">
           <div>
             <h1>Eventos, empresas y pedidos grandes</h1>
@@ -89,7 +166,7 @@ export const BulkQuotePage: React.FC = () => {
                 <button
                   key={tier.id}
                   type="button"
-                  onClick={() => updateQuote({ cookieCount: tier.defaultCount })}
+                  onClick={() => handleTierClick(tier.defaultCount)}
                   className={`event-tier-card ${active ? 'is-active' : ''}`}
                 >
                   <div className="event-tier-top">
@@ -110,18 +187,21 @@ export const BulkQuotePage: React.FC = () => {
 
           <div className="quote-layout">
             <form
+              id="cotizar-form"
+              ref={formRef}
               className="quote-form-card"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (isReady) {
-                  window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-                }
+                handleSendQuote();
               }}
             >
               <h2>Cuéntanos sobre tu evento</h2>
               <p className="quote-form-sub">
-                Sin compromiso ni pagos en línea: enviamos tu solicitud ordenada al WhatsApp{' '}
-                <strong className="num">{DISPLAY_PHONE}</strong>.
+                Sin compromiso ni pagos en línea: enviamos tu solicitud directamente al WhatsApp{' '}
+                <strong className="num" style={{ whiteSpace: 'nowrap' }}>
+                  {DISPLAY_PHONE}
+                </strong>
+                .
               </p>
 
               <div className="form-grid">
@@ -143,34 +223,34 @@ export const BulkQuotePage: React.FC = () => {
                   <span>Fecha tentativa</span>
                   <input
                     type="date"
+                    min={todayIso}
                     value={quote.eventDate}
                     onChange={(e) => updateQuote({ eventDate: e.target.value })}
                   />
                 </label>
 
                 <div className="form-field form-field-full">
-                  <span>Cantidad estimada de New York Cookies</span>
+                  <span>Cantidad estimada de New York Cookies (mín. 12)</span>
                   <div className="quick-qty-row">
                     {QUICK_QUANTITIES.map((num) => (
                       <button
                         key={num}
                         type="button"
                         className={`flavor-chip num ${quote.cookieCount === num ? 'is-active' : ''}`}
-                        onClick={() => updateQuote({ cookieCount: num })}
+                        onClick={() => setPresetCookieCount(num)}
                       >
                         {num} galletas
                       </button>
                     ))}
                     <input
-                      type="number"
-                      min={12}
-                      max={1000}
+                      type="text"
+                      inputMode="numeric"
                       aria-label="Cantidad personalizada de galletas"
                       className="custom-qty-input num"
-                      value={quote.cookieCount}
-                      onChange={(e) =>
-                        updateQuote({ cookieCount: Math.max(12, Number(e.target.value) || 12) })
-                      }
+                      placeholder="Otra"
+                      value={cookieCountDraft}
+                      onChange={(e) => handleCookieDraftChange(e.target.value)}
+                      onBlur={handleCookieDraftBlur}
                     />
                   </div>
                 </div>
@@ -181,6 +261,7 @@ export const BulkQuotePage: React.FC = () => {
                     type="number"
                     min={0}
                     max={50}
+                    inputMode="numeric"
                     value={quote.galletortaCount}
                     onChange={(e) =>
                       updateQuote({ galletortaCount: Math.max(0, Number(e.target.value) || 0) })
@@ -194,6 +275,7 @@ export const BulkQuotePage: React.FC = () => {
                     type="number"
                     min={0}
                     max={200}
+                    inputMode="numeric"
                     value={quote.cuchareableCount}
                     onChange={(e) =>
                       updateQuote({
@@ -259,6 +341,7 @@ export const BulkQuotePage: React.FC = () => {
                 <label className="form-field">
                   <span>Tu nombre o empresa</span>
                   <input
+                    ref={nameRef}
                     type="text"
                     required
                     minLength={2}
@@ -272,7 +355,9 @@ export const BulkQuotePage: React.FC = () => {
                 <label className="form-field">
                   <span>Celular de contacto</span>
                   <input
+                    ref={phoneRef}
                     type="tel"
+                    inputMode="tel"
                     required
                     minLength={7}
                     autoComplete="tel"
@@ -311,36 +396,60 @@ export const BulkQuotePage: React.FC = () => {
             <aside className="quote-summary-card">
               <h3>Resumen de tu solicitud</h3>
               <p className="quote-summary-hint">
-                Nuestro equipo revisa tu solicitud y te responde con cotización formal y
-                disponibilidad según fecha y cantidad.
+                Nuestro equipo revisa tu solicitud y te responde con disponibilidad y cotización
+                personalizada por WhatsApp.
               </p>
 
-              <pre className="wa-live-preview">{message}</pre>
+              <dl className="quote-summary-list">
+                <div>
+                  <dt>Evento</dt>
+                  <dd>{quote.eventType}</dd>
+                </div>
+                <div>
+                  <dt>Fecha tentativa</dt>
+                  <dd className="num">{quote.eventDate || 'Por definir'}</dd>
+                </div>
+                <div>
+                  <dt>Galletas</dt>
+                  <dd className="num">{effectiveCount} New York Cookies</dd>
+                </div>
+                <div>
+                  <dt>Sabores</dt>
+                  <dd>{flavorSummary}</dd>
+                </div>
+                {extrasSummary.length > 0 && (
+                  <div>
+                    <dt>Adicionales</dt>
+                    <dd>{extrasSummary.join(' · ')}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Entrega</dt>
+                  <dd>{quote.localidad}</dd>
+                </div>
+              </dl>
+
+              {validationHint && (
+                <p className="drawer-validation-msg" role="alert">
+                  {validationHint}
+                </p>
+              )}
 
               <div className="quote-cta-stack">
-                <a
-                  href={isReady ? whatsappUrl : undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`btn btn-primary ${!isReady ? 'is-disabled' : ''}`}
-                  aria-disabled={!isReady}
-                  onClick={(e) => {
-                    if (!isReady) e.preventDefault();
-                  }}
+                <button
+                  type="button"
+                  className={`btn btn-primary quote-submit-btn ${!isReady ? 'is-pending-cta' : ''}`}
+                  onClick={handleSendQuote}
                 >
                   <MessageCircle size={18} aria-hidden="true" />
-                  {isReady ? 'Solicitar cotización por WhatsApp' : 'Completa nombre y celular'}
-                </a>
-
-                <button type="button" className="btn btn-outline" onClick={handleCopy}>
-                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                  {copied ? 'Solicitud copiada' : 'Copiar texto de cotización'}
+                  Solicitar cotización por WhatsApp
                 </button>
               </div>
 
               <p className="drawer-legal-note">
                 Al solicitar tu cotización aceptas nuestros{' '}
-                <Link to="/terminos">Términos y Condiciones</Link>.
+                <Link to="/terminos">Términos y Condiciones</Link> y la{' '}
+                <Link to="/privacidad">Política de Datos</Link>.
               </p>
             </aside>
           </div>

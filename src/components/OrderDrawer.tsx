@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
-  Check,
-  Copy,
   MessageCircle,
   Minus,
   Plus,
@@ -21,6 +19,10 @@ import {
 import { useStore } from '../context/store';
 import { formatWhatsAppOrderMessage } from '../types/order';
 
+function countDigits(value: string): number {
+  return value.replace(/\D/g, '').length;
+}
+
 export const OrderDrawer: React.FC = () => {
   const {
     cart,
@@ -37,7 +39,13 @@ export const OrderDrawer: React.FC = () => {
   } = useStore();
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const [copied, setCopied] = useState(false);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  const phoneRef = useRef<HTMLInputElement | null>(null);
+  const barrioRef = useRef<HTMLInputElement | null>(null);
+  const addressRef = useRef<HTMLInputElement | null>(null);
+
+  const [validationHint, setValidationHint] = useState<string | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -55,24 +63,73 @@ export const OrderDrawer: React.FC = () => {
     whatsappMessage
   )}`;
 
+  const hasValidName = customer.name.trim().length >= 2;
+  const hasValidPhone = countDigits(customer.phone) >= 7;
+  const hasValidBarrio = customer.barrio.trim().length >= 2;
+  const hasValidAddress = customer.address.trim().length >= 4;
+
   const isFormReady =
     cart.length > 0 &&
     !needsMoreCookies &&
-    customer.name.trim().length > 1 &&
-    customer.address.trim().length > 3 &&
-    customer.phone.trim().length >= 7;
+    hasValidName &&
+    hasValidPhone &&
+    hasValidBarrio &&
+    hasValidAddress;
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(whatsappMessage);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failures
+  const handleFieldChange = (patch: Partial<typeof customer>) => {
+    updateCustomer(patch);
+    if (validationHint) setValidationHint(null);
+  };
+
+  const handleSendOrder = () => {
+    if (needsMoreCookies) {
+      setValidationHint(
+        cookiesMissing === 1
+          ? 'Agrega 1 galleta más para completar el mínimo de 3 galletas.'
+          : `Agrega ${cookiesMissing} galletas más para completar el mínimo de 3 galletas.`
+      );
+      bodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
+
+    if (!hasValidName) {
+      setValidationHint('Ingresa tu nombre para continuar con el pedido.');
+      nameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nameRef.current?.focus();
+      return;
+    }
+
+    if (!hasValidPhone) {
+      setValidationHint('Ingresa un número de celular válido (mínimo 7 dígitos).');
+      phoneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      phoneRef.current?.focus();
+      return;
+    }
+
+    if (!hasValidBarrio) {
+      setValidationHint('Indica tu barrio para confirmar el valor exacto del domicilio.');
+      barrioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      barrioRef.current?.focus();
+      return;
+    }
+
+    if (!hasValidAddress) {
+      setValidationHint('Ingresa tu dirección exacta de entrega en Bogotá.');
+      addressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      addressRef.current?.focus();
+      return;
+    }
+
+    setValidationHint(null);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   const quickSuggestions = NEW_YORK_COOKIES.slice(0, 3);
+
+  const missingCookiesLabel =
+    cookiesMissing === 1
+      ? 'Falta 1 galleta para el envío'
+      : `Faltan ${cookiesMissing} galletas para el envío`;
 
   return (
     <dialog
@@ -94,7 +151,10 @@ export const OrderDrawer: React.FC = () => {
           <div>
             <h2 id="cart-dialog-title">Tu bolsa de pedido</h2>
             <p className="drawer-subtitle">
-              Solo domicilios en Bogotá · WhatsApp {DISPLAY_PHONE}
+              Solo domicilios en Bogotá · WhatsApp{' '}
+              <span className="num" style={{ whiteSpace: 'nowrap' }}>
+                {DISPLAY_PHONE}
+              </span>
             </p>
           </div>
           <button
@@ -107,7 +167,7 @@ export const OrderDrawer: React.FC = () => {
           </button>
         </div>
 
-        <div className="drawer-body">
+        <div ref={bodyRef} className="drawer-body">
           {cart.length === 0 ? (
             <div className="drawer-empty">
               <ShoppingBag size={36} strokeWidth={1.6} aria-hidden="true" />
@@ -227,34 +287,37 @@ export const OrderDrawer: React.FC = () => {
               <div className="drawer-form-section">
                 <h3>Datos para tu domicilio en Bogotá</h3>
                 <p className="drawer-form-hint">
-                  Son los 4 datos que pide La Galletería para despachar más rápido por WhatsApp. El
-                  valor del domicilio se confirma según tu localidad y barrio.
+                  Completa tus datos de entrega para despachar rápido por WhatsApp. El valor del
+                  domicilio se confirma según tu localidad y barrio.
                 </p>
 
                 <div className="form-grid">
                   <label className="form-field">
                     <span>Nombre</span>
                     <input
+                      ref={nameRef}
                       type="text"
                       required
                       minLength={2}
                       autoComplete="name"
                       placeholder="Ej. Laura Gómez"
                       value={customer.name}
-                      onChange={(e) => updateCustomer({ name: e.target.value })}
+                      onChange={(e) => handleFieldChange({ name: e.target.value })}
                     />
                   </label>
 
                   <label className="form-field">
                     <span>Número de celular</span>
                     <input
+                      ref={phoneRef}
                       type="tel"
+                      inputMode="tel"
                       required
                       minLength={7}
                       autoComplete="tel"
                       placeholder="Ej. 310 555 0192"
                       value={customer.phone}
-                      onChange={(e) => updateCustomer({ phone: e.target.value })}
+                      onChange={(e) => handleFieldChange({ phone: e.target.value })}
                     />
                   </label>
 
@@ -262,7 +325,7 @@ export const OrderDrawer: React.FC = () => {
                     <span>Localidad</span>
                     <select
                       value={customer.localidad}
-                      onChange={(e) => updateCustomer({ localidad: e.target.value })}
+                      onChange={(e) => handleFieldChange({ localidad: e.target.value })}
                     >
                       {BOGOTA_LOCALIDADES.map((loc) => (
                         <option key={loc} value={loc}>
@@ -275,23 +338,27 @@ export const OrderDrawer: React.FC = () => {
                   <label className="form-field">
                     <span>Barrio</span>
                     <input
+                      ref={barrioRef}
                       type="text"
+                      required
+                      minLength={2}
                       placeholder="Ej. Quinta Camacho"
                       value={customer.barrio}
-                      onChange={(e) => updateCustomer({ barrio: e.target.value })}
+                      onChange={(e) => handleFieldChange({ barrio: e.target.value })}
                     />
                   </label>
 
                   <label className="form-field form-field-full">
                     <span>Dirección exacta</span>
                     <input
+                      ref={addressRef}
                       type="text"
                       required
                       minLength={4}
                       autoComplete="street-address"
                       placeholder="Ej. Cra 11 # 69-24 Apto 402"
                       value={customer.address}
-                      onChange={(e) => updateCustomer({ address: e.target.value })}
+                      onChange={(e) => handleFieldChange({ address: e.target.value })}
                     />
                   </label>
 
@@ -301,15 +368,10 @@ export const OrderDrawer: React.FC = () => {
                       type="text"
                       placeholder="Ej. Dejar en portería / mensaje de regalo"
                       value={customer.notes}
-                      onChange={(e) => updateCustomer({ notes: e.target.value })}
+                      onChange={(e) => handleFieldChange({ notes: e.target.value })}
                     />
                   </label>
                 </div>
-
-                <details className="wa-preview-details">
-                  <summary>Ver mensaje formateado para WhatsApp</summary>
-                  <pre className="wa-preview-pre">{whatsappMessage}</pre>
-                </details>
               </div>
             </>
           )}
@@ -328,40 +390,29 @@ export const OrderDrawer: React.FC = () => {
               </div>
             </div>
 
-            <div className="drawer-cta-row">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={handleCopy}
-                title="Copiar texto del pedido"
-              >
-                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                {copied ? 'Copiado' : 'Copiar'}
-              </button>
+            {validationHint && (
+              <p className="drawer-validation-msg" role="alert">
+                {validationHint}
+              </p>
+            )}
 
-              <a
-                href={isFormReady ? whatsappUrl : undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`btn btn-primary drawer-send-btn ${!isFormReady ? 'is-disabled' : ''}`}
-                aria-disabled={!isFormReady}
-                onClick={(e) => {
-                  if (!isFormReady) e.preventDefault();
-                }}
-              >
-                <MessageCircle size={18} aria-hidden="true" />
-                {needsMoreCookies
-                  ? `Faltan ${cookiesMissing} galletas`
-                  : !isFormReady
-                  ? 'Completa nombre, dirección y celular'
-                  : 'Enviar pedido por WhatsApp'}
-              </a>
-            </div>
+            <button
+              type="button"
+              className={`btn btn-primary drawer-send-btn ${!isFormReady ? 'is-pending-cta' : ''}`}
+              onClick={handleSendOrder}
+            >
+              <MessageCircle size={18} aria-hidden="true" />
+              {needsMoreCookies ? missingCookiesLabel : 'Enviar pedido por WhatsApp'}
+            </button>
 
             <p className="drawer-legal-note">
               Al enviar tu pedido aceptas nuestros{' '}
               <Link to="/terminos" onClick={closeDrawer}>
                 Términos y Condiciones
+              </Link>{' '}
+              y la{' '}
+              <Link to="/privacidad" onClick={closeDrawer}>
+                Política de Datos
               </Link>
               .
             </p>
