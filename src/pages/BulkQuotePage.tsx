@@ -2,12 +2,10 @@ import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift, MessageCircle, Sparkles } from 'lucide-react';
 import {
-  BOGOTA_LOCALIDADES,
   DISPLAY_PHONE,
   EVENT_TIERS,
   EVENT_TYPES,
   NEW_YORK_COOKIES,
-  UNKNOWN_LOCALIDAD,
   WHATSAPP_NUMBER,
 } from '../data/catalog';
 import {
@@ -41,10 +39,10 @@ export const BulkQuotePage: React.FC = () => {
     cuchareableCount: 0,
     flavorPreference: 'surtido',
     selectedFlavors: ['Nutella', 'Red Velvet', 'Arequipe Queso'],
-    localidad: UNKNOWN_LOCALIDAD,
+    address: '',
     notes: '',
   });
-  const [cookieCountDraft, setCookieCountDraft] = useState<string>('24');
+  const [cookieCountDraft, setCookieCountDraft] = useState<string>('');
   const [validationHint, setValidationHint] = useState<string | null>(null);
 
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -59,11 +57,12 @@ export const BulkQuotePage: React.FC = () => {
 
   const setPresetCookieCount = (count: number) => {
     updateQuote({ cookieCount: count });
-    setCookieCountDraft(String(count));
+    setCookieCountDraft('');
   };
 
   const handleTierClick = (defaultCount: number) => {
-    setPresetCookieCount(defaultCount);
+    updateQuote({ cookieCount: defaultCount });
+    setCookieCountDraft(QUICK_QUANTITIES.includes(defaultCount) ? '' : String(defaultCount));
     if (window.innerWidth <= 900 && formRef.current) {
       formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -79,10 +78,18 @@ export const BulkQuotePage: React.FC = () => {
   };
 
   const handleCookieDraftBlur = () => {
+    if (!cookieCountDraft.trim()) {
+      setCookieCountDraft('');
+      return;
+    }
     const parsed = Number.parseInt(cookieCountDraft, 10);
-    const clamped = Number.isNaN(parsed) ? 12 : Math.min(1000, Math.max(12, parsed));
-    setCookieCountDraft(String(clamped));
+    if (Number.isNaN(parsed)) {
+      setCookieCountDraft('');
+      return;
+    }
+    const clamped = Math.min(1000, Math.max(12, parsed));
     updateQuote({ cookieCount: clamped });
+    setCookieCountDraft(QUICK_QUANTITIES.includes(clamped) ? '' : String(clamped));
   };
 
   const toggleFlavor = (name: string) => {
@@ -141,6 +148,8 @@ export const BulkQuotePage: React.FC = () => {
       : quote.selectedFlavors.length > 0
       ? quote.selectedFlavors.join(', ')
       : 'Por definir con asesoría';
+
+  const isCustomQtyActive = cookieCountDraft.trim().length > 0 && !QUICK_QUANTITIES.includes(quote.cookieCount);
 
   return (
     <div className="inner-page">
@@ -237,7 +246,9 @@ export const BulkQuotePage: React.FC = () => {
                       <button
                         key={num}
                         type="button"
-                        className={`flavor-chip num ${quote.cookieCount === num ? 'is-active' : ''}`}
+                        className={`flavor-chip num ${
+                          !isCustomQtyActive && quote.cookieCount === num ? 'is-active' : ''
+                        }`}
                         onClick={() => setPresetCookieCount(num)}
                       >
                         {num} galletas
@@ -247,7 +258,7 @@ export const BulkQuotePage: React.FC = () => {
                       type="text"
                       inputMode="numeric"
                       aria-label="Cantidad personalizada de galletas"
-                      className="custom-qty-input num"
+                      className={`custom-qty-input num ${isCustomQtyActive ? 'is-custom-active' : ''}`}
                       placeholder="Otra"
                       value={cookieCountDraft}
                       onChange={(e) => handleCookieDraftChange(e.target.value)}
@@ -369,23 +380,22 @@ export const BulkQuotePage: React.FC = () => {
                 </label>
 
                 <label className="form-field form-field-full">
-                  <span>Localidad de entrega en Bogotá</span>
-                  <select
-                    value={quote.localidad}
-                    onChange={(e) => updateQuote({ localidad: e.target.value })}
-                  >
-                    <option value={UNKNOWN_LOCALIDAD}>{UNKNOWN_LOCALIDAD}</option>
-                    {BOGOTA_LOCALIDADES.map((loc) => (
-                      <option key={loc} value={loc}>
-                        {loc}
-                      </option>
-                    ))}
-                  </select>
+                  <span>
+                    Dirección de entrega <small className="field-optional">(opcional)</small>
+                  </span>
+                  <input
+                    type="text"
+                    autoComplete="street-address"
+                    placeholder="Ej. Cra 11 # 69-24 o lugar del evento"
+                    value={quote.address}
+                    onChange={(e) => updateQuote({ address: e.target.value })}
+                  />
                 </label>
 
                 <label className="form-field form-field-full">
                   <span>
-                    Notas o requerimientos especiales <small className="field-optional">(opcional)</small>
+                    Notas o requerimientos especiales{' '}
+                    <small className="field-optional">(opcional)</small>
                   </span>
                   <input
                     type="text"
@@ -429,11 +439,7 @@ export const BulkQuotePage: React.FC = () => {
                 )}
                 <div>
                   <dt>Entrega</dt>
-                  <dd>
-                    {quote.localidad === UNKNOWN_LOCALIDAD
-                      ? 'Por confirmar según dirección'
-                      : quote.localidad}
-                  </dd>
+                  <dd>{quote.address.trim() || 'Por definir'}</dd>
                 </div>
               </dl>
 
@@ -450,7 +456,7 @@ export const BulkQuotePage: React.FC = () => {
                   onClick={handleSendQuote}
                 >
                   <MessageCircle size={18} aria-hidden="true" />
-                  Solicitar cotización por WhatsApp
+                  <span>Cotizar por WhatsApp</span>
                 </button>
               </div>
 

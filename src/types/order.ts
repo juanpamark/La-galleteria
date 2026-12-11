@@ -56,7 +56,7 @@ export interface EventQuoteDetails {
   cuchareableCount: number;
   flavorPreference: 'surtido' | 'personalizado';
   selectedFlavors: string[];
-  localidad: string;
+  address: string;
   notes: string;
 }
 
@@ -179,11 +179,7 @@ export function formatWhatsAppQuoteMessage(quote: EventQuoteDetails): string {
     `• Celular: ${quote.phone.trim() || 'Por confirmar'}`,
     `• Tipo de evento: ${quote.eventType}`,
     `• Fecha tentativa: ${quote.eventDate || 'Por definir'}`,
-    `• Localidad en Bogotá: ${
-      quote.localidad && quote.localidad !== UNKNOWN_LOCALIDAD
-        ? quote.localidad
-        : 'Por confirmar según dirección'
-    }`,
+    `• Dirección de entrega en Bogotá: ${quote.address.trim() || 'Por definir'}`,
     `• Cantidad estimada: ${quote.cookieCount} New York Cookies`,
     `• Sabores: ${flavorText}`,
   ];

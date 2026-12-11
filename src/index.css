@@ -1181,6 +1181,7 @@ select {
 .extra-filling-toggle input {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
   accent-color: var(--teal);
 }
 
@@ -1663,6 +1664,9 @@ select {
 
 .quote-form-card,
 .quote-summary-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--bg-card);
   border: 1.5px solid var(--border-warm);
   border-radius: var(--radius-lg);
@@ -1692,8 +1696,16 @@ select {
 
 .custom-qty-input {
   width: 96px;
+  min-width: 96px;
   min-height: 38px !important;
   padding: 6px 10px !important;
+  text-align: center;
+}
+
+.custom-qty-input.is-custom-active {
+  border-color: var(--teal) !important;
+  background: #fff !important;
+  font-weight: 700;
 }
 
 .quote-flavor-picker {
@@ -1911,6 +1923,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .form-field-full {
@@ -1950,8 +1963,11 @@ select {
   }
 }
 
-.form-field input,
+.form-field input:not([type='checkbox']):not([type='radio']):not(.custom-qty-input),
 .form-field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 10px 13px;
   border-radius: var(--radius-sm);
@@ -1959,6 +1975,14 @@ select {
   background: var(--bg-cream);
   color: var(--ink);
   font-size: 0.95rem;
+}
+
+.form-field .custom-qty-input {
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-cream);
+  color: var(--ink);
+  font-size: 0.92rem;
 }
 
 .form-field input:user-invalid,
@@ -2527,7 +2551,7 @@ dialog.cart-dialog::backdrop {
   .faq-social-grid,
   .event-tiers-grid,
   .terms-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .combo-layout {
@@ -2604,6 +2628,10 @@ dialog.cart-dialog::backdrop {
 }
 
 @media (max-width: 680px) {
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+
   .brand-name {
     font-size: 1.06rem;
   }
@@ -2713,11 +2741,48 @@ dialog.cart-dialog::backdrop {
     padding: 18px;
   }
 
+  .quick-qty-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .quick-qty-row .flavor-chip {
+    justify-content: center;
+    width: 100%;
+    padding: 7px 6px;
+    font-size: 0.83rem;
+    white-space: nowrap;
+  }
+
+  .quick-qty-row .custom-qty-input {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .flavor-mode-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .flavor-mode-row .flavor-chip {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .quote-submit-btn {
+    white-space: nowrap;
+  }
+
   .combo-flavor-grid,
   .form-grid,
   .delivery-steps-grid,
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cart-toast {
