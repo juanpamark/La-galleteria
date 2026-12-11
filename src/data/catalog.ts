@@ -483,6 +483,8 @@ export const GALLETORTA_FLAVORS: string[] = [
 export const GALLETORTA_BASE_PRICE = 35000;
 export const GALLETORTA_EXTRA_FILLING_PRICE = 4000;
 
+export const UNKNOWN_LOCALIDAD = 'No sé mi localidad';
+
 export const BOGOTA_LOCALIDADES: string[] = [
   'Chapinero',
   'Usaquén',
@@ -503,6 +505,31 @@ export const BOGOTA_LOCALIDADES: string[] = [
   'Usme',
   'Alrededores (Soacha / Chía / Cota / La Calera)',
 ];
+
+const BARRIO_TO_LOCALIDAD: Array<[RegExp, string]> = [
+  [/\b(chico|chicó|rosales|quinta camacho|pardo rubio|virrey|chapinero|marly|sucre|antiguo country)\b/i, 'Chapinero'],
+  [/\b(cedritos|santa barbara|santa bárbara|usaquen|usaquén|contador|la calleja|bella suiza|country|bella vista|verbenal|tobarin)\b/i, 'Usaquén'],
+  [/\b(colina|colina campestre|niza|suba|mazuren|mazurén|pasadena|ciudad jardin|tibabuyes|lombardia|lombardía|prado veraniego|alhambra)\b/i, 'Suba'],
+  [/\b(galerias|galerías|palermo|campin|campín|soledad|park way|salitre greco|esmeralda|nicolas de federman|nicolás de federmán|teusaquillo|pablo vi)\b/i, 'Teusaquillo'],
+  [/\b(7 de agosto|siete de agosto|doce de octubre|alcazares|alcázares|jorge eliecer|modelo norte|san felipe|metropolis|metrópolis)\b/i, 'Barrios Unidos'],
+  [/\b(normandia|normandía|engativa|engativá|ferias|bochica|alcala|minutos de dios|minuto de dios|alvarez|garces navas|quirigua|santa helenita)\b/i, 'Engativá'],
+  [/\b(modelia|hayuelos|fontibon|fontibón|ciudad salitre|salitre|capellania|capellanía|el tintal|villa alsacia)\b/i, 'Fontibón'],
+  [/\b(kennedy|castilla|bavaria|tintal|timiza|carvajal|marsella|plaza de las americas|plaza de las américas|techo|mandalay|provenza)\b/i, 'Kennedy'],
+  [/\b(puente aranda|ciudad montes|santa matilde|galán|salazar gomez|veraguas|muzú)\b/i, 'Puente Aranda'],
+  [/\b(candelaria|macarena|santa fe|las nieves|las aguas|centro internacional|perseverancia)\b/i, 'Santa Fe / La Candelaria'],
+  [/\b(restrepo|antonio narino|antonio nariño|policarpa|ciudad jorge|ciudad bernal|santander)\b/i, 'Antonio Nariño'],
+  [/\b(bosa|porvenir|recreo|piamonte|la libertad)\b/i, 'Bosa'],
+  [/\b(chia|chía|cajica|cajicá|soacha|cota|la calera|mosquera|funza|madrid)\b/i, 'Alrededores (Soacha / Chía / Cota / La Calera)'],
+];
+
+export function suggestLocalidadFromBarrio(barrio: string): string | null {
+  const clean = barrio.trim();
+  if (clean.length < 3) return null;
+  for (const [pattern, localidad] of BARRIO_TO_LOCALIDAD) {
+    if (pattern.test(clean)) return localidad;
+  }
+  return null;
+}
 
 export const EVENT_TYPES: string[] = [
   'Cumpleaños o celebración familiar',

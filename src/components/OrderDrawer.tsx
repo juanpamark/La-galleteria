@@ -14,6 +14,8 @@ import {
   DISPLAY_PHONE,
   formatCOP,
   NEW_YORK_COOKIES,
+  suggestLocalidadFromBarrio,
+  UNKNOWN_LOCALIDAD,
   WHATSAPP_NUMBER,
 } from '../data/catalog';
 import { useStore } from '../context/store';
@@ -42,7 +44,6 @@ export const OrderDrawer: React.FC = () => {
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const nameRef = useRef<HTMLInputElement | null>(null);
   const phoneRef = useRef<HTMLInputElement | null>(null);
-  const barrioRef = useRef<HTMLInputElement | null>(null);
   const addressRef = useRef<HTMLInputElement | null>(null);
 
   const [validationHint, setValidationHint] = useState<string | null>(null);
@@ -65,7 +66,6 @@ export const OrderDrawer: React.FC = () => {
 
   const hasValidName = customer.name.trim().length >= 2;
   const hasValidPhone = countDigits(customer.phone) >= 7;
-  const hasValidBarrio = customer.barrio.trim().length >= 2;
   const hasValidAddress = customer.address.trim().length >= 4;
 
   const isFormReady =
@@ -73,7 +73,6 @@ export const OrderDrawer: React.FC = () => {
     !needsMoreCookies &&
     hasValidName &&
     hasValidPhone &&
-    hasValidBarrio &&
     hasValidAddress;
 
   const handleFieldChange = (patch: Partial<typeof customer>) => {
@@ -106,13 +105,6 @@ export const OrderDrawer: React.FC = () => {
       return;
     }
 
-    if (!hasValidBarrio) {
-      setValidationHint('Indica tu barrio para confirmar el valor exacto del domicilio.');
-      barrioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      barrioRef.current?.focus();
-      return;
-    }
-
     if (!hasValidAddress) {
       setValidationHint('Ingresa tu dirección exacta de entrega en Bogotá.');
       addressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -123,6 +115,11 @@ export const OrderDrawer: React.FC = () => {
     setValidationHint(null);
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
+
+  const suggestedLocalidad =
+    customer.localidad === UNKNOWN_LOCALIDAD
+      ? suggestLocalidadFromBarrio(customer.barrio)
+      : null;
 
   const quickSuggestions = NEW_YORK_COOKIES.slice(0, 3);
 
@@ -327,6 +324,7 @@ export const OrderDrawer: React.FC = () => {
                       value={customer.localidad}
                       onChange={(e) => handleFieldChange({ localidad: e.target.value })}
                     >
+                      <option value={UNKNOWN_LOCALIDAD}>{UNKNOWN_LOCALIDAD}</option>
                       {BOGOTA_LOCALIDADES.map((loc) => (
                         <option key={loc} value={loc}>
                           {loc}
@@ -336,17 +334,28 @@ export const OrderDrawer: React.FC = () => {
                   </label>
 
                   <label className="form-field">
-                    <span>Barrio</span>
+                    <span>
+                      Barrio <small className="field-optional">(opcional)</small>
+                    </span>
                     <input
-                      ref={barrioRef}
                       type="text"
-                      required
-                      minLength={2}
-                      placeholder="Ej. Quinta Camacho"
+                      placeholder="Ej. Cedritos, Modelia, Galerías..."
                       value={customer.barrio}
                       onChange={(e) => handleFieldChange({ barrio: e.target.value })}
                     />
                   </label>
+
+                  {suggestedLocalidad && (
+                    <div className="form-field form-field-full">
+                      <button
+                        type="button"
+                        className="localidad-suggest-chip"
+                        onClick={() => handleFieldChange({ localidad: suggestedLocalidad })}
+                      >
+                        ¿Tu localidad es <strong>{suggestedLocalidad}</strong>? Tocar para elegir
+                      </button>
+                    </div>
+                  )}
 
                   <label className="form-field form-field-full">
                     <span>Dirección exacta</span>
@@ -363,10 +372,12 @@ export const OrderDrawer: React.FC = () => {
                   </label>
 
                   <label className="form-field form-field-full">
-                    <span>Notas opcionales</span>
+                    <span>
+                      Notas opcionales <small className="field-optional">(opcional)</small>
+                    </span>
                     <input
                       type="text"
-                      placeholder="Ej. Dejar en portería / mensaje de regalo"
+                      placeholder="Ej. Dejar en portería, torre/apto o indicación de entrega"
                       value={customer.notes}
                       onChange={(e) => handleFieldChange({ notes: e.target.value })}
                     />

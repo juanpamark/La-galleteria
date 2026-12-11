@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BOGOTA_LOCALIDADES,
   NEW_YORK_COOKIES,
+  UNKNOWN_LOCALIDAD,
   type Product,
   type SuperCombo,
 } from '../data/catalog';
@@ -35,7 +35,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [customer, setCustomer] = useState<CustomerDetails>({
     name: '',
     phone: '',
-    localidad: BOGOTA_LOCALIDADES[0],
+    localidad: UNKNOWN_LOCALIDAD,
     barrio: '',
     address: '',
     notes: '',

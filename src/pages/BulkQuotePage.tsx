@@ -7,6 +7,7 @@ import {
   EVENT_TIERS,
   EVENT_TYPES,
   NEW_YORK_COOKIES,
+  UNKNOWN_LOCALIDAD,
   WHATSAPP_NUMBER,
 } from '../data/catalog';
 import {
@@ -40,7 +41,7 @@ export const BulkQuotePage: React.FC = () => {
     cuchareableCount: 0,
     flavorPreference: 'surtido',
     selectedFlavors: ['Nutella', 'Red Velvet', 'Arequipe Queso'],
-    localidad: BOGOTA_LOCALIDADES[0],
+    localidad: UNKNOWN_LOCALIDAD,
     notes: '',
   });
   const [cookieCountDraft, setCookieCountDraft] = useState<string>('24');
@@ -373,6 +374,7 @@ export const BulkQuotePage: React.FC = () => {
                     value={quote.localidad}
                     onChange={(e) => updateQuote({ localidad: e.target.value })}
                   >
+                    <option value={UNKNOWN_LOCALIDAD}>{UNKNOWN_LOCALIDAD}</option>
                     {BOGOTA_LOCALIDADES.map((loc) => (
                       <option key={loc} value={loc}>
                         {loc}
@@ -382,10 +384,12 @@ export const BulkQuotePage: React.FC = () => {
                 </label>
 
                 <label className="form-field form-field-full">
-                  <span>Notas o requerimientos especiales</span>
+                  <span>
+                    Notas o requerimientos especiales <small className="field-optional">(opcional)</small>
+                  </span>
                   <input
                     type="text"
-                    placeholder="Ej. Empaque individual, horario de entrega, mensaje para tarjeta..."
+                    placeholder="Ej. Empaque individual, horario de entrega o indicaciones especiales"
                     value={quote.notes}
                     onChange={(e) => updateQuote({ notes: e.target.value })}
                   />
@@ -425,7 +429,11 @@ export const BulkQuotePage: React.FC = () => {
                 )}
                 <div>
                   <dt>Entrega</dt>
-                  <dd>{quote.localidad}</dd>
+                  <dd>
+                    {quote.localidad === UNKNOWN_LOCALIDAD
+                      ? 'Por confirmar según dirección'
+                      : quote.localidad}
+                  </dd>
                 </div>
               </dl>
 

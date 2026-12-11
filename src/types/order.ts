@@ -2,6 +2,7 @@ import {
   formatCOP,
   GALLETORTA_BASE_PRICE,
   GALLETORTA_EXTRA_FILLING_PRICE,
+  UNKNOWN_LOCALIDAD,
 } from '../data/catalog';
 
 export type CartItem =
@@ -124,10 +125,12 @@ export function formatWhatsAppOrderMessage(
   }
 
   const subtotal = getCartSubtotal(items);
+  const trimmedLocalidad = customer.localidad.trim();
+  const hasKnownLocalidad = Boolean(trimmedLocalidad && trimmedLocalidad !== UNKNOWN_LOCALIDAD);
   const locationParts = [
     customer.address.trim() || 'Por confirmar dirección',
     customer.barrio.trim() ? `Barrio ${customer.barrio.trim()}` : '',
-    customer.localidad ? `Localidad ${customer.localidad}` : '',
+    hasKnownLocalidad ? `Localidad ${trimmedLocalidad}` : 'Localidad: por confirmar',
   ].filter(Boolean);
 
   const message = [
@@ -176,7 +179,11 @@ export function formatWhatsAppQuoteMessage(quote: EventQuoteDetails): string {
     `• Celular: ${quote.phone.trim() || 'Por confirmar'}`,
     `• Tipo de evento: ${quote.eventType}`,
     `• Fecha tentativa: ${quote.eventDate || 'Por definir'}`,
-    `• Localidad en Bogotá: ${quote.localidad || 'Por confirmar'}`,
+    `• Localidad en Bogotá: ${
+      quote.localidad && quote.localidad !== UNKNOWN_LOCALIDAD
+        ? quote.localidad
+        : 'Por confirmar según dirección'
+    }`,
     `• Cantidad estimada: ${quote.cookieCount} New York Cookies`,
     `• Sabores: ${flavorText}`,
   ];

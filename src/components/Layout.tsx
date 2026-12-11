@@ -13,6 +13,8 @@ import {
   TIKTOK_URL,
 } from '../data/catalog';
 import {
+  CREATOR_INSTAGRAM_URL,
+  CREATOR_NAME,
   LEGAL_CITY,
   LEGAL_CONTACT_EMAIL,
   LEGAL_PROVIDER_ID,
@@ -141,9 +143,21 @@ export const Layout: React.FC = () => {
         </div>
 
         <div className="container footer-bottom">
-          <span>
-            © 2026 La Galletería{operatorSuffix ? ` (${operatorSuffix})` : ''} · {LEGAL_CITY}.
-          </span>
+          <div className="footer-bottom-meta">
+            <span>
+              © 2026 La Galletería{operatorSuffix ? ` (${operatorSuffix})` : ''} · {LEGAL_CITY}.
+            </span>
+            <span className="footer-credit">
+              Powered by{' '}
+              <a
+                href={CREATOR_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {CREATOR_NAME}
+              </a>
+            </span>
+          </div>
           <div className="footer-legal-links">
             <Link to="/terminos">Términos y condiciones</Link>
             <Link to="/privacidad">Tratamiento de datos</Link>
