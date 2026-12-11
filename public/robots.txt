@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://la-galleteria.21jphl.workers.dev/sitemap.xml

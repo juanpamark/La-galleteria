@@ -8,7 +8,6 @@ import { useStore } from '../context/store';
 import {
   DISPLAY_PHONE,
   formatCOP,
-  getProductBySlug,
   INSTAGRAM_URL,
   SOCIAL_HANDLE,
   TIKTOK_URL,
@@ -20,23 +19,9 @@ import {
   LEGAL_PROVIDER_NAME,
   SIC_URL,
 } from '../data/legal';
+import { applyRouteSeo } from '../utils/seo';
 
 const ROUTES_WITHOUT_MOBILE_CART_BAR = new Set(['/cotizar', '/terminos', '/privacidad']);
-
-function getPageTitle(pathname: string): string {
-  if (pathname === '/') return 'La Galletería · New York Cookies a domicilio en Bogotá';
-  if (pathname === '/combos') return 'Super Combos · La Galletería Bogotá';
-  if (pathname === '/cotizar') return 'Cotizar Eventos y Mayoristas · La Galletería';
-  if (pathname === '/domicilios') return 'Domicilios en Bogotá · La Galletería';
-  if (pathname === '/terminos') return 'Términos y Condiciones · La Galletería';
-  if (pathname === '/privacidad') return 'Tratamiento de Datos · La Galletería';
-  if (pathname.startsWith('/producto/')) {
-    const slug = pathname.replace('/producto/', '');
-    const product = getProductBySlug(slug);
-    if (product) return `${product.name} · La Galletería Bogotá`;
-  }
-  return 'La Galletería · Bogotá';
-}
 
 export const Layout: React.FC = () => {
   const { totalUnits, subtotal, needsMoreCookies, cookiesMissing, openDrawer, toast } =
@@ -47,7 +32,7 @@ export const Layout: React.FC = () => {
     totalUnits > 0 && !ROUTES_WITHOUT_MOBILE_CART_BAR.has(location.pathname);
 
   useEffect(() => {
-    document.title = getPageTitle(location.pathname);
+    applyRouteSeo(location.pathname);
   }, [location.pathname]);
 
   useEffect(() => {
